@@ -1,0 +1,8 @@
+Django==6.0.6
+asgiref==3.11.1
+sqlparse==0.5.5
+python-decouple==3.8
+psycopg2-binary==2.9.12
+django-htmx==1.27.0
+gunicorn==26.0.0
+packaging==26.2

@@ -1,0 +1,180 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br" class="h-full bg-gray-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}TemplateERP{% endblock %}</title>
+
+    <!-- Tailwind CSS Play CDN — SOMENTE DESENVOLVIMENTO
+         Para produção: npm install -D tailwindcss && npx tailwindcss build -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50:  '#eef2ff',
+                            100: '#e0e7ff',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- HTMX -->
+    <script src="https://unpkg.com/htmx.org@2.0.4" defer></script>
+
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+    {% block extra_head %}{% endblock %}
+</head>
+
+<!-- hx-headers injeta o CSRF token em todas as requisições HTMX automaticamente -->
+<body class="h-full"
+      hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+
+<div class="flex h-full">
+
+    <!-- ===================== SIDEBAR ===================== -->
+    <aside id="sidebar"
+           class="hidden lg:fixed lg:inset-y-0 lg:z-50 lg:flex lg:w-64 lg:flex-col transition-all">
+        <div class="flex grow flex-col gap-y-5 overflow-y-auto bg-indigo-700 px-6 pb-4">
+
+            <!-- Logo / Brand -->
+            <div class="flex h-16 shrink-0 items-center gap-x-2">
+                <svg class="w-7 h-7 text-white" fill="none" viewBox="0 0 24 24"
+                     stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                          d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21" />
+                </svg>
+                <span class="text-white font-bold text-lg tracking-tight">TemplateERP</span>
+            </div>
+
+            <!-- Navegação principal -->
+            <nav class="flex flex-1 flex-col">
+                <ul role="list" class="flex flex-1 flex-col gap-y-7">
+                    <li>
+                        <ul role="list" class="-mx-2 space-y-1">
+
+                            <!-- Dashboard -->
+                            <li>
+                                <a href="{% url 'core:dashboard' %}"
+                                   class="{% if request.resolver_match.url_name == 'dashboard' %}bg-indigo-800 text-white{% else %}text-indigo-200 hover:bg-indigo-600 hover:text-white{% endif %} group flex gap-x-3 rounded-md p-2 text-sm font-semibold leading-6 transition-colors">
+                                    <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24"
+                                         stroke-width="1.5" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                              d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
+                                    </svg>
+                                    Dashboard
+                                </a>
+                            </li>
+
+                            <!-- Usuários — visível para quem tem permissão de visualização -->
+                            {% if perms.accounts.view_customuser %}
+                            <li>
+                                <a href="{% url 'core:user_list' %}"
+                                   class="{% if request.resolver_match.url_name == 'user_list' %}bg-indigo-800 text-white{% else %}text-indigo-200 hover:bg-indigo-600 hover:text-white{% endif %} group flex gap-x-3 rounded-md p-2 text-sm font-semibold leading-6 transition-colors">
+                                    <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24"
+                                         stroke-width="1.5" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                              d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
+                                    </svg>
+                                    Usuários
+                                </a>
+                            </li>
+                            {% endif %}
+
+                        </ul>
+                    </li>
+
+                    <!-- Usuário logado + logout -->
+                    <li class="mt-auto">
+                        <div class="flex items-center gap-x-3 px-2 py-3 border-t border-indigo-600">
+                            <div class="flex-1 min-w-0">
+                                <p class="text-sm font-semibold text-white truncate">
+                                    {{ request.user.get_full_name }}
+                                </p>
+                                <p class="text-xs text-indigo-300 truncate">
+                                    {{ request.user.email }}
+                                </p>
+                            </div>
+                        </div>
+                        <form method="post" action="{% url 'accounts:logout' %}">
+                            {% csrf_token %}
+                            <button type="submit"
+                                    class="w-full flex items-center gap-x-2 rounded-md px-2 py-2
+                                           text-sm text-indigo-200 hover:bg-indigo-600 hover:text-white
+                                           transition-colors">
+                                <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24"
+                                     stroke-width="1.5" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                          d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+                                </svg>
+                                Sair
+                            </button>
+                        </form>
+                    </li>
+
+                </ul>
+            </nav>
+        </div>
+    </aside>
+
+    <!-- ===================== CONTEÚDO PRINCIPAL ===================== -->
+    <div class="lg:pl-64 flex flex-col flex-1 min-h-full">
+
+        <!-- Topbar -->
+        <header class="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-x-4
+                       border-b border-gray-200 bg-white px-4 shadow-sm sm:gap-x-6 sm:px-6 lg:px-8">
+
+            <!-- Botão de toggle mobile -->
+            <button type="button"
+                    class="-m-2.5 p-2.5 text-gray-700 lg:hidden"
+                    onclick="document.getElementById('sidebar').classList.toggle('hidden')">
+                <span class="sr-only">Abrir menu</span>
+                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+                </svg>
+            </button>
+
+            <div class="flex flex-1 gap-x-4 self-stretch lg:gap-x-6 justify-end items-center">
+                <!-- Grupo do usuário na topbar -->
+                {% if request.user.groups.all %}
+                <span class="hidden sm:inline-flex items-center rounded-full bg-indigo-50 px-2 py-1
+                             text-xs font-medium text-indigo-700 ring-1 ring-inset ring-indigo-700/10">
+                    {{ request.user.groups.first.name }}
+                </span>
+                {% endif %}
+                <span class="text-sm text-gray-500">{{ request.user.email }}</span>
+            </div>
+        </header>
+
+        <!-- Mensagens flash -->
+        {% if messages %}
+        <div id="messages" class="px-4 pt-4 sm:px-6 lg:px-8 space-y-2">
+            {% for message in messages %}
+            <div class="rounded-md border px-4 py-3 text-sm {{ message.tags }}" role="alert">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Área de conteúdo -->
+        <main class="flex-1 py-8">
+            <div class="px-4 sm:px-6 lg:px-8">
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+
+    </div>
+</div>
+
+<script src="{% static 'js/app.js' %}"></script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

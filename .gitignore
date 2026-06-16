@@ -1,0 +1,37 @@
+# Environment
+.env
+*.env
+
+# Django
+db.sqlite3
+staticfiles/
+media/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# Virtual environment
+venv/
+env/
+.venv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Build
+dist/
+build/
+*.egg-info/
+
+# Node (for Tailwind CLI production builds)
+node_modules/
+package-lock.json

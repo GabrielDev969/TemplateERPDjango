@@ -1,0 +1,20 @@
+/*
+ * TemplateERP — Custom CSS overrides
+ *
+ * Tailwind CSS (Play CDN) handles all utility classes.
+ * Add project-specific overrides here.
+ *
+ * Para produção, substitua o Play CDN pelo build CLI:
+ *   npm install -D tailwindcss
+ *   npx tailwindcss -i ./static/css/main.css -o ./static/css/output.css --minify
+ */
+
+/* Animação de saída para linhas removidas via HTMX */
+@keyframes fadeOut {
+    from { opacity: 1; transform: scaleY(1); }
+    to   { opacity: 0; transform: scaleY(0); }
+}
+
+.htmx-swapping {
+    animation: fadeOut 0.3s ease-out forwards;
+}
